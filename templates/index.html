@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title> TEST </title>
+    </head>
+    <body>
+        <p id = "errorMsg"></p>
+        <p id = "json"></p>
+        <h1></h1>
+        <video id = "original" style = "transform: scaleX(-1); width: 500px"> </video>
+        <video id = "test" style = "transform: scaleX(-1); width: 500px"> </video>
+        <video id = "received" style = "transform: scaleX(-1); width: 500px"> </video>
+        <script type = "text/javascript">
+            function main(){
+                //new chunk is created
+                async function manageNewChunk(chunk, mediaSource, sourceBuf, chunkBuf){
+                    if (!sourceBuf || mediaSource.readyState !== 'open')
+                        return;
+
+                    let dataToAppend = await chunk.arrayBuffer()
+                    if(sourceBuf.updating)
+                    chunkBuf.push(dataToAppend)
+                    else
+                        sourceBuf.appendBuffer(dataToAppend)
+                }
+
+                //new chunk has been updated
+                function onChunkUpdateEnd(sourceBuf, chunkBuf, video){
+                    if(chunkBuf.length)
+                        sourceBuf.appendBuffer(chunkBuf.shift())
+                
+                    if(video.paused && video.readyState >= 2){
+                        video.play().catch(e => {
+                            document.getElementById("errorMsg").textContent = "il browser non supporta la riproduzione video automatica"
+                        })
+                    }
+                }
+
+                //receive video chunks from server
+                async function sendData(data){
+                    fetch("/request", {
+                        method: "POST",
+                        headers: {
+                            "content-type": "video/webm; codecs=vp8" 
+                        },
+                        body: data,
+                    })
+                    .then(response_obj => response_obj.blob())
+                    .then(async dataRecvd => manageNewChunk(dataRecvd, sourceRecvd, sourceBufRecvd, chunkBufRecvd))
+                }
+
+                const constraints = {
+                    audio: false,
+                    video: { width: 1280, height: 720 },
+                };
+                
+                //output video chunks received from server
+                const videoRecvd = document.getElementById("received");
+                let sourceRecvd = new MediaSource()
+                let sourceBufRecvd
+                let chunkBufRecvd = []
+                
+                sourceRecvd.addEventListener("sourceopen", () => {
+                    sourceBufRecvd = sourceRecvd.addSourceBuffer("video/webm; codecs=vp8")
+                    sourceBufRecvd.addEventListener("updateend", () => { onChunkUpdateEnd(sourceBufRecvd, chunkBufRecvd, videoRecvd) })
+                })
+
+                videoRecvd.src = URL.createObjectURL(sourceRecvd);
+                
+                //get original stream
+                navigator.mediaDevices
+                .getUserMedia(constraints)
+                .then((stream) => {
+                    //output original video
+                    const video = document.getElementById("original");
+                    video.srcObject = stream;
+                    video.onloadedmetadata = () => video.play();
+
+                    //output recorded video and send chunks to server
+                    const recorder = new MediaRecorder(stream)
+                    let videoSend = document.getElementById("test");
+                    let sourceSend = new MediaSource()
+
+                    let chunkBufSend = []
+                    
+                    sourceSend.addEventListener("sourceopen", () => {
+                        let sourceBufSend = sourceSend.addSourceBuffer("video/webm; codecs=vp8")
+                        sourceBufSend.addEventListener("updateend", () => { onChunkUpdateEnd(sourceBufSend, chunkBufSend, videoSend) })
+                        
+                        recorder.ondataavailable = async e => {
+                            manageNewChunk(e.data, sourceSend, sourceBufSend, chunkBufSend)
+                            sendData(e.data)
+                        }
+
+                        recorder.start(100)
+                    })
+                                    
+                    videoSend.src = URL.createObjectURL(sourceSend);
+                })
+                .catch((err) => {
+                    if(err.name = "NotAllowedError" || err.name == "NotFoundError")
+                    document.getElementById("errorMsg").textContent = "Ricaricare la pagina e consentire l'utilizzo della videocamera"
+                });
+            }
+
+        window.onload = () => { main() }
+        </script>
+    </body>
+</html>
