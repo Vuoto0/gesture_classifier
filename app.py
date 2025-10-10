@@ -1,4 +1,4 @@
-from flask import Flask, request, Response, render_template, jsonify
+from flask import Flask, request, Response, render_template
 import numpy as np
 import cv2 as cv
 
@@ -12,6 +12,6 @@ def create_app():
     @app.route("/request", methods=["POST"])
     def handle_request():
         if request.method == "POST" :
-            return Response(request.data, mimetype="video/webm; codecs=vp8")
+            return Response(request.data, "image/webp")
 
     return app
