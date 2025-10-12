@@ -18,10 +18,11 @@
         <script type = "text/javascript">
             const constraints = {
                 audio: false,
-                video: { width: 1280, height: 720, framerate: {ideal: 30}},
+                video: { width: 1280, height: 720, framerate: {ideal: 60}},
             };
 
             const idealSamplePeriod = 1000 / constraints.video.framerate.ideal
+            const idealHandDetectionPeriod = idealSamplePeriod * 3
             const sendCanvas = document.createElement("canvas")
             const recvCanvas = document.getElementById("recvCanvas")
             let sendContext
@@ -30,7 +31,7 @@
             //image element to display received video
             let frameImg = new Image()
             frameImg.addEventListener("load", () => {
-                    recvContext.drawImage(frameImg, 0, 0, recvCanvas.width, recvCanvas.height)
+                recvContext.drawImage(frameImg, -recvCanvas.width, 0, recvCanvas.width, recvCanvas.height)
             })
             
             function sendData(blob){
@@ -61,21 +62,21 @@
                 sendCanvas.width = video.width
                 sendCanvas.height = video.height
                 sendContext = sendCanvas.getContext("2d")
-                sendContext.scale(-1, 1)
-                
+
                 //setup canvas to receive frames to
                 recvCanvas.width = video.width
                 recvCanvas.height = video.height
                 recvContext = recvCanvas.getContext("2d")
+                recvContext.scale(-1, 1)
 
                 //play original video, draw on send canvas and send frames to server
                 video.srcObject = stream;
                 video.onloadedmetadata = () => {
                     video.play();
                     setInterval(() => {
-                        sendContext.drawImage(video, -sendCanvas.width, 0, sendCanvas.width, sendCanvas.height)
+                        sendContext.drawImage(video, 0, 0, sendCanvas.width, sendCanvas.height)
                         sendCanvas.toBlob(frameBlob => sendData(frameBlob) , "image/webp")
-                    }, idealSamplePeriod)
+                    }, idealHandDetectionPeriod)
                 }
             })
             .catch((err) => {
