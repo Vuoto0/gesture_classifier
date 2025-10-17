@@ -4,20 +4,17 @@ import cv2 as cv
 import mediapipe as mp
 from mediapipe import solutions
 from mediapipe.framework.formats import landmark_pb2
+import model
+from json import dumps
+import base64 
 
 def create_app():
     app = Flask(__name__)
 
     model_path = "hand_landmarker.task"
-    
-    MARGIN = 10
-    FONT_SIZE = 1
-    FONT_THICKNESS = 1
-    HANDEDNESS_TEXT_COLOR = (88, 205, 54)
 
     def draw_landmarks_on_image(rgb_image, detection_result):
         hand_landmarks_list = detection_result.hand_landmarks
-        handedness_list = detection_result.handedness
         annotated_image = np.copy(rgb_image)
 
         # Loop through the detected hands to visualize.
@@ -35,13 +32,6 @@ def create_app():
                 solutions.hands.HAND_CONNECTIONS,
                 solutions.drawing_styles.get_default_hand_landmarks_style(),
                 solutions.drawing_styles.get_default_hand_connections_style())
-
-            # Get the top left corner of the detected hand's bounding box.
-            height, width, _ = annotated_image.shape
-            x_coordinates = [landmark.x for landmark in hand_landmarks]
-            y_coordinates = [landmark.y for landmark in hand_landmarks]
-            text_x = int(min(x_coordinates) * width)
-            text_y = int(min(y_coordinates) * height) - MARGIN
 
         return annotated_image
 
@@ -72,10 +62,22 @@ def create_app():
             
             # detect hands and apply landmarks
             landmarker_result = landmarker.detect(mp_frame)
-            
+
             annotated_image = cv.cvtColor(draw_landmarks_on_image(rgb_frame, landmarker_result), cv.COLOR_RGB2BGR)
             frame_data = cv.imencode(".webp", annotated_image)[1].tobytes()
+            detected_gesture = "none"
 
-            return Response(frame_data, "image/webp")
+            if len(landmarker_result.hand_landmarks) :
+                landmarks = landmarker_result.hand_landmarks[0]
+                wrist_landmark = landmarks[0]
+
+                new_point = np.ravel([[landmarks[i].x - wrist_landmark.x, landmarks[i].y - wrist_landmark.y]
+                                        for i in range(0, len(landmarks), 4) if i != 0])
+
+                detected_gesture = model.LABELS[int(model.predict(new_point.reshape(1, -1)))]
+                
+            response_obj = {"frame": base64.b64encode(frame_data).decode("utf-8"), "gesture": detected_gesture}
+                    
+            return Response(dumps(response_obj), "application/json")
         
     return app
