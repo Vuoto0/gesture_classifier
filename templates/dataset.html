@@ -1,0 +1,34 @@
+{% extends "index.html" %}
+
+{% block js %} /static/dataset.js {% endblock %}
+
+{% block buttons %}
+    <div style = "display: inline-block">
+        <p> Select Gesture to Record: </p>
+        <div>
+            <p> Right Hand </p> 
+            <button onclick = "startRecording('right', 'up')"> up </button>
+            <button onclick = "startRecording('right', 'right')"> right </button>
+            <button onclick = "startRecording('right', 'down')"> down </button>
+            <button onclick = "startRecording('right', 'left')"> left </button>
+            <button onclick = "startRecording('right', 'open')"> open </button>
+            <button onclick = "startRecording('right', 'closed')"> closed </button>
+        </div>
+        <div>
+            <p> Left Hand </p> 
+            <button onclick = "startRecording('left', 'up')"> up </button>
+            <button onclick = "startRecording('left', 'right')"> right </button>
+            <button onclick = "startRecording('left', 'down')"> down </button>
+            <button onclick = "startRecording('left', 'left')"> left </button>
+            <button onclick = "startRecording('left', 'open')"> open </button>
+            <button onclick = "startRecording('left', 'closed')"> closed </button>
+        </div>
+        <div>
+            <p id = "recDoneMsg"></p>
+        </div>
+    </div>
+{% endblock %}
+
+{% block result %}
+
+{% endblock %}

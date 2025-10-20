@@ -1,91 +1,70 @@
 from flask import Flask, request, Response, render_template
 import numpy as np
-import cv2 as cv
-import mediapipe as mp
-from mediapipe import solutions
-from mediapipe.framework.formats import landmark_pb2
-import model
 from json import dumps
 import base64
-
-model_path = "hand_landmarker.task"
-
-landmarker = None
-gesture_clf = None
-
-# mediapipe setup
-base_options = mp.tasks.BaseOptions
-hand_landmarker = mp.tasks.vision.HandLandmarker
-hand_landmarker_options = mp.tasks.vision.HandLandmarkerOptions
-vision_running_mode = mp.tasks.vision.RunningMode
-
-options = hand_landmarker_options(
-    base_options=base_options(model_asset_path=model_path),
-    running_mode=vision_running_mode.IMAGE)
-
-# create landmarker
-landmarker = hand_landmarker.create_from_options(options)
-
-gesture_clf = model.GestureClassifier("gesture_classifier.pkl")
+import csv
+import threading
+import modules.detector as detector
+import modules.model as model
 
 def create_app():
     app = Flask(__name__)
 
-    def draw_landmarks_on_image(rgb_image, detection_result):
-        hand_landmarks_list = detection_result.hand_landmarks
-        annotated_image = np.copy(rgb_image)
+    # labels as integers
+    LABELS = {"up": 0, "right": 1, "down": 2, "left": 3, "open": 4, "closed": 5}
 
-        # Loop through the detected hands to visualize.
-        for idx in range(len(hand_landmarks_list)):
-            hand_landmarks = hand_landmarks_list[idx]
-
-            # Draw the hand landmarks.
-            hand_landmarks_proto = landmark_pb2.NormalizedLandmarkList()
-            hand_landmarks_proto.landmark.extend([
-            landmark_pb2.NormalizedLandmark(x=landmark.x, y=landmark.y, z=landmark.z) for landmark in hand_landmarks
-            ])
-            solutions.drawing_utils.draw_landmarks(
-                annotated_image,
-                hand_landmarks_proto,
-                solutions.hands.HAND_CONNECTIONS,
-                solutions.drawing_styles.get_default_hand_landmarks_style(),
-                solutions.drawing_styles.get_default_hand_connections_style())
-
-        return annotated_image
-
+    # only for dataset creation
+    file_lock = threading.Lock()
 
     @app.route("/")
     def home_page():
-        return render_template("index.html")
+        return render_template("home.html")
+
+    @app.route("/dataset")
+    def dataset_page():
+        return render_template("dataset.html")
+
+    @app.route("/dataset/create_dataset", methods=["POST"])
+    def create_dataset():
+        if request.method == "POST" :
+            # mediapipe frame creation
+            frame = request.files.get("frame").read()
+            label = LABELS[request.form.get("label")]
+
+            landmarker_result, frame_data = detector.detect_hand_from_frame(frame)
+            if len(landmarker_result.hand_world_landmarks) :
+                landmarks = landmarker_result.hand_world_landmarks[0]
+
+                # build dataset as np array
+                coord_diffs = np.ravel([[landmarks[i].x, landmarks[i].y]
+                                for i in range(0, len(landmarks), 4) if i != 0])
+                
+                data_point = np.hstack((label, coord_diffs))
+                with file_lock:
+                    with open("volume/dataset.csv", 'a', newline='') as f:
+                        writer = csv.writer(f)
+                        writer.writerow(np.round(data_point, decimals=4))
+        
+        return Response(frame_data, "image/webp")
 
     @app.route("/request", methods=["POST"])
     def handle_request():
-        if request.method == "POST" :
-            global landmarker, gesture_clf
+        if request.method == "POST" :            
+            landmarker_result, frame_data = detector.detect_hand_from_frame(request.data)
             
-            # mediapipe frame creation
-            np_frame = np.frombuffer(request.data, np.uint8)
-            rgb_frame = cv.cvtColor(cv.imdecode(np_frame, cv.IMREAD_COLOR), cv.COLOR_BGR2RGB)
-            mp_frame = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
-            
-            # detect hands and apply landmarks
-            landmarker_result = landmarker.detect(mp_frame)
-
-            annotated_image = cv.cvtColor(draw_landmarks_on_image(rgb_frame, landmarker_result), cv.COLOR_RGB2BGR)
-            frame_data = cv.imencode(".webp", annotated_image)[1].tobytes()
             detected_gesture = "none"
             gestures_proba = []
             if len(landmarker_result.hand_world_landmarks) :
                 landmarks = landmarker_result.hand_world_landmarks[0]
 
                 new_point = np.ravel([[landmarks[i].x, landmarks[i].y]
-                                        for i in range(0, len(landmarks), 4) if i != 0])
+                            for i in range(0, len(landmarks), 4) if i != 0])
 
-                detected_gesture_num, gestures_proba = gesture_clf.predict(new_point.reshape(1, -1))
+                detected_gesture_num, gestures_proba = model.gesture_clf.predict(new_point.reshape(1, -1))
                 gestures_proba = np.ravel(gestures_proba).tolist()
                 
                 if gestures_proba[int(detected_gesture_num)] > 0.85 :
-                    detected_gesture = gesture_clf.LABELS[int(detected_gesture_num)]
+                    detected_gesture = model.gesture_clf.LABELS[int(detected_gesture_num)]
 
             response_obj = {"frame": base64.b64encode(frame_data).decode("utf-8"), "gesture": detected_gesture, "probabs": gestures_proba}
                     
