@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <link rel = "stylesheet" type="text/css" href = "/static/style.css">
         <title> TEST </title>
     </head>
     <body>
@@ -9,15 +10,19 @@
             <p> Original Video: </p>
             <video id = "originalVideo"></video>
         </div>
+        {% block gameArea %}
+        {% endblock %}
+
         {% block buttons %}
         {% endblock %}
-        <div>
+        <div style = "display: inline-block">
             <p> Received Video: </p>
             <canvas id = "recvCanvas"></canvas>
         </div>
         {% block result %}
         {% endblock %}
         <script src = "/static/video_capture.js"></script>
+        {% block game %}{% endblock %}
         <script src = "{% block js %}{% endblock %}"></script>
     </body>
 </html>

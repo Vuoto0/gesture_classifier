@@ -1,5 +1,8 @@
 {% extends "index.html" %}
 
+{% block game %}
+    <script src = "/static/game.js"></script>
+{% endblock %}
 {% block js %} /static/home.js {% endblock %}
 
 {% block result %}
@@ -14,6 +17,13 @@
     </div>
 {% endblock %}
 
-{% block buttons %}
+{% block gameArea %}
+    <div id = "gameArea">
+    </div>
+    <div id = "score"></div>
+    <div id = "pauseMsg"></div>
+    <div id = "endMsg"></div>
+{% endblock %}
 
+{% block buttons %}
 {% endblock %}
