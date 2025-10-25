@@ -7,8 +7,8 @@
 {% endblock %}
 
 {% block buttons %}
-    <div style = "display: inline-block">
-        <p> Select Gesture to Record: </p>
+    <div>
+        <h2> Select Gesture to Record: </h2>
         <div>
             <p> Right Hand </p> 
             <button onclick = "startRecording('right', 'up')"> up </button>
@@ -17,6 +17,7 @@
             <button onclick = "startRecording('right', 'left')"> left </button>
             <button onclick = "startRecording('right', 'open')"> open </button>
             <button onclick = "startRecording('right', 'closed')"> closed </button>
+            <button onclick = "startRecording('right', 'none')"> none </button>
         </div>
         <div>
             <p> Left Hand </p> 
@@ -26,6 +27,7 @@
             <button onclick = "startRecording('left', 'left')"> left </button>
             <button onclick = "startRecording('left', 'open')"> open </button>
             <button onclick = "startRecording('left', 'closed')"> closed </button>
+            <button onclick = "startRecording('left', 'none')"> none </button>
         </div>
         <div>
             <p id = "recDoneMsg"></p>
@@ -33,5 +35,5 @@
     </div>
 {% endblock %}
 
-{% block result %}
+{% block stats %}
 {% endblock %}

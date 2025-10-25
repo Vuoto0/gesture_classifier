@@ -5,24 +5,29 @@
 {% endblock %}
 {% block js %} /static/home.js {% endblock %}
 
-{% block result %}
-    <p id = "gesture"></p>
-    <div id = "probabs">
-        <p></p>
-        <p></p>
-        <p></p>
-        <p></p>
-        <p></p>
-        <p></p>
+{% block stats %}
+    <div id = "stats">
+        <h2> STATS </h2>
+        <h3 id = "gesture"></h3>
+        <div id = "probabs">
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+            <p></p>
+        </div>
     </div>
 {% endblock %}
 
 {% block gameArea %}
     <div id = "gameArea">
+        <div id = "grid">
+        </div>
+        <div id = "score"> score: 0 </div>
+        <div id = "pauseMsg"> paused </div>
+        <div id = "endMsg"></div>
     </div>
-    <div id = "score"></div>
-    <div id = "pauseMsg"></div>
-    <div id = "endMsg"></div>
 {% endblock %}
 
 {% block buttons %}

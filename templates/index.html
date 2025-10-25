@@ -2,25 +2,75 @@
 <html>
     <head>
         <link rel = "stylesheet" type="text/css" href = "/static/style.css">
-        <title> TEST </title>
+        <title> Interactive Hand Gesture Control System </title>
     </head>
     <body>
-        <p id = "errorMsg"></p>
-        <div style = "display: inline-block">
-            <p> Original Video: </p>
-            <video id = "originalVideo"></video>
-        </div>
-        {% block gameArea %}
-        {% endblock %}
+        <div id = "main">
+            <p id = "errorMsg"></p>
+            
+            {% block buttons %}
+            {% endblock %}
 
-        {% block buttons %}
-        {% endblock %}
-        <div style = "display: inline-block">
-            <p> Received Video: </p>
-            <canvas id = "recvCanvas"></canvas>
+            <div id = "recvVideo">
+                <canvas id = "recvCanvas"></canvas>
+            </div>
+            
+            {% block gameArea %}
+            {% endblock %}
+            
+            {% block stats %}
+            {% endblock %}
         </div>
-        {% block result %}
-        {% endblock %}
+        <h2 id = "instruction_title"> INSTRUCTIONS </h2>
+        <div id = "instructions">
+            <div>
+                <h3> Move Up </h3>
+                <img src = "static/img/up1.jpg" class = "tall">
+                <img src = "static/img/up2.jpg" class = "tall">
+            </div>
+            <div>
+                <h3> Move Right </h3>
+                <div>
+                    <p> Right Hand: </p>
+                    <img src = "static/img/left1.jpg" class = "invert wide">
+                    <img src = "static/img/left2.jpg" class = "invert wide">
+                    <img src = "static/img/left3.jpg" class = "invert wide">
+                </div>
+                <div>
+                    <p> Left Hand: </p>
+                    <img src = "static/img/right1.jpg" class = "wide">
+                    <img src = "static/img/right2.jpg" class = "wide">
+                </div>
+            </div>
+            <div>
+                <h3> Move Down </h3>
+                <img src = "static/img/down.jpg" class = "tall">
+            </div>
+            <div>
+                <h3> Move Left </h3>
+                <div>
+                    <p> Right Hand: </p>
+                    <img src = "static/img/right1.jpg" class = "invert wide">
+                    <img src = "static/img/right2.jpg" class = "invert wide">
+                </div>
+                <div>
+                    <p> Left Hand: </p>
+                    <img src = "static/img/left1.jpg" class = "wide">
+                    <img src = "static/img/left2.jpg" class = "wide">
+                    <img src = "static/img/left3.jpg" class = "wide">
+                </div>
+            </div>
+            <div>
+                <h3> Unpause/Restart Game  </h3>
+                <img src = "static/img/open1.jpg" class = "tall">
+                <img src = "static/img/open2.jpg" class = "tall">
+            </div>
+            <div>
+                <h3> Pause Game </h3>
+                <img src = "static/img/closed1.jpg" class = "square">
+                <img src = "static/img/closed2.jpg" class = "square">
+            </div>
+        </div>
         <script src = "/static/video_capture.js"></script>
         {% block game %}{% endblock %}
         <script src = "{% block js %}{% endblock %}"></script>

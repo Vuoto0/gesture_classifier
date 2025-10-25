@@ -10,9 +10,6 @@ import modules.model as model
 def create_app():
     app = Flask(__name__)
 
-    # labels as integers
-    LABELS = {"up": 0, "right": 1, "down": 2, "left": 3, "open": 4, "closed": 5}
-
     # only for dataset creation
     file_lock = threading.Lock()
 
@@ -29,8 +26,8 @@ def create_app():
         if request.method == "POST" :
             # mediapipe frame creation
             frame = request.files.get("frame").read()
-            label = LABELS[request.form.get("label")]
-
+            label_and_handedness = np.array([request.form.get("label"), int(request.form.get("handedness") == "right")])
+            
             landmarker_result, frame_data = detector.detect_hand_from_frame(frame)
             if len(landmarker_result.hand_world_landmarks) :
                 landmarks = landmarker_result.hand_world_landmarks[0]
@@ -39,11 +36,11 @@ def create_app():
                 coord_diffs = np.ravel([[landmarks[i].x, landmarks[i].y]
                                 for i in range(0, len(landmarks), 4) if i != 0])
                 
-                data_point = np.hstack((label, coord_diffs))
+                data_point = np.hstack((label_and_handedness, np.round(coord_diffs, decimals=4)))
                 with file_lock:
                     with open("volume/dataset.csv", 'a', newline='') as f:
                         writer = csv.writer(f)
-                        writer.writerow(np.round(data_point, decimals=4))
+                        writer.writerow(data_point)
         
         return Response(frame_data, "image/webp")
 
@@ -51,22 +48,26 @@ def create_app():
     def handle_request():
         if request.method == "POST" :            
             landmarker_result, frame_data = detector.detect_hand_from_frame(request.data)
-            
             detected_gesture = "none"
-            gestures_proba = []
+            gesture_proba_values = []
             if len(landmarker_result.hand_world_landmarks) :
                 landmarks = landmarker_result.hand_world_landmarks[0]
-
+    
                 new_point = np.ravel([[landmarks[i].x, landmarks[i].y]
                             for i in range(0, len(landmarks), 4) if i != 0])
 
-                detected_gesture_num, gestures_proba = model.gesture_clf.predict(new_point.reshape(1, -1))
-                gestures_proba = np.ravel(gestures_proba).tolist()
+                handedness_name = landmarker_result.handedness[0][0].category_name                
+                handedness = int(handedness_name == "Right")
                 
-                if gestures_proba[int(detected_gesture_num)] > 0.85 :
-                    detected_gesture = model.gesture_clf.LABELS[int(detected_gesture_num)]
+                new_point = np.hstack(([handedness], new_point))
+                detected_gesture, gestures_proba = model.gesture_clf.predict(new_point.reshape(1, -1))
 
-            response_obj = {"frame": base64.b64encode(frame_data).decode("utf-8"), "gesture": detected_gesture, "probabs": gestures_proba}
+                if gestures_proba[detected_gesture] < 0.85 :
+                    detected_gesture = "none"
+                
+                gesture_proba_values = list(gestures_proba.values())
+
+            response_obj = {"frame": base64.b64encode(frame_data).decode("utf-8"), "gesture": detected_gesture, "probabs": gesture_proba_values}
                     
             return Response(dumps(response_obj), "application/json")
         
