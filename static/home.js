@@ -1,7 +1,7 @@
 const labels = ["up", "right", "down", "left", "open", "closed"]
 const probabs = document.getElementById("probabs")
 
-let game
+let game = new Snake(9)
 
 function sendData(data){
     fetch("/request", {
@@ -17,22 +17,20 @@ function sendData(data){
 
         for(let i = 0; i < 6; i++){
             nodes = probabs.children
-            nodes[i].textContent = labels[i] + ": " + obj.probabs[i]
+            const prob = (obj.probabs[i] == undefined) ? "" : obj.probabs[i]
+            nodes[i].textContent = labels[i] + ": " + prob
         }
-
-        if(game == undefined && obj.gesture == "open")
-            game = new Snake(9)
         
-        if(game != undefined && obj.gesture != "none"){
-            game.pause(obj.gesture)
+        if(obj.gesture != "none"){
             game.unpause(obj.gesture)
+            game.pause(obj.gesture)
             game.updateCurDirection(obj.gesture)
         
             if(game.ended && obj.gesture == "open"){
                 document.getElementById("endMsg").textContent = ""
-                document.getElementById("pauseMsg").textContent = ""
-                document.getElementById("score").textContent = ""
-                document.getElementById("gameArea").textContent = ""
+                document.getElementById("pauseMsg").textContent = "paused"
+                document.getElementById("score").textContent = "score: 0"
+                document.getElementById("grid").textContent = ""
             
                 game = undefined
                 game = new Snake(9)

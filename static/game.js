@@ -1,6 +1,6 @@
 class Snake{
     constructor(dim){
-        this.grid = document.getElementById("gameArea")
+        this.grid = document.getElementById("grid")
         
         // build grid
         for(let i = 0; i < dim; i++){
@@ -40,8 +40,8 @@ class Snake{
             "left": {x: -1, y: 0, angle: "-90"},
         }
 
-        this.pausedCount = 0
         this.pauseTolerance = 10
+        this.pausedCount = this.pauseTolerance
         this.nextDirection = "up"
         this.score = 0
         this.ended = false

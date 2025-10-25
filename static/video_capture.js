@@ -21,8 +21,9 @@ navigator.mediaDevices
 .getUserMedia(constraints)
 .then((stream) => {
     //output original video
-    const video = document.getElementById("originalVideo")
-    video.style = "transform: scaleX(-1)"
+    const video = document.createElement("video")
+//    const video = document.getElementById("originalVideo")
+//    video.style = "transform: scaleX(-1)"
     video.width = constraints.video.width / 3
     video.height = constraints.video.height / 3
     

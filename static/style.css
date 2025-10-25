@@ -1,5 +1,91 @@
+html{
+    background-color:darkgray;
+    width: 100%;
+    height: 100%;
+}
 
+body{
+    width: 100%;
+    height: 100%;
+    text-align: center;
+}
+
+#main, #instructions{
+    display: flex;
+    justify-content: center;
+}
+
+    
 #gameArea{
+    height: 22rem;
+    background-color: beige;
+    padding: 1rem;
+    border: 1px solid black;
+    margin: 0px 1rem;
+    border-radius: 10px
+}
+
+#recvVideo{
+    height: 50%;
+    background-color: beige;
+    padding: 1rem;
+    border: 1px solid black;
+    margin: auto 1rem;
+    border-radius: 10px
+}
+
+#stats{
+    width: 13rem;
+    height: 18rem;
+    background-color: beige;
+    padding: 1rem;
+    border: 1px solid black;
+    margin: 0px 1rem;
+    border-radius: 10px
+}
+
+h2, h3{
+    margin: 0.5rem;
+}
+
+#gesture{
+    font-weight: bold;
+}
+
+#instructions > div{
+    display: inline-block;
+    height: 50%;
+}
+
+.square{
+    width: 4rem;
+    height: 4rem;
+}
+
+.tall{
+    width: 4rem;
+    height: 6rem;
+}
+
+.wide{
+    width: 5rem;
+    height: 4rem;
+}
+
+.invert{
+    transform: scale(-1, 1);
+}
+
+#instructions > div{
+    display: inline-block;
+    background-color: beige;
+    padding: 1rem;
+    border: 1px solid black;
+    border-radius: 10px;
+    margin: 0px 0.5rem
+}
+
+#grid{
     display: inline-block;
     border: 3px solid black
 }
