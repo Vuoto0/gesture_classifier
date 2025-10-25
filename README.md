@@ -17,7 +17,7 @@ Per interrompere il servizio invece: <br><br>
 
 
 <h3> Pagina Principale </h3>
-Qui è possibile giocare a Snake con i gesti specificati in essa. <br>
+Qui è possibile giocare a Snake con i gesti specificati. <br>
 Dopo aver dato il permesso di accesso alla videocamera viene mostrato il video
 su di esso verranno disegnati i Landmark di eventuali mani rilevate:<br>
 <img width="222" height="222" alt="Screenshot 2025-10-25 174339" src="https://github.com/user-attachments/assets/9b7f9ed7-2dfb-4b21-91c6-e8c9c356294e" />
